@@ -26,14 +26,11 @@ function showToast(
   if (title.length === 0) {
     return
   }
-  // 代码示例使用settimeout，仅为演示，实际开发中去掉
-  setTimeout(() => {
-    uni.showToast({
+   uni.showToast({
       title,
       icon: title.length && title.length > 7 ? 'none' : icon,
       duration: options.duration || 2000,
     })
-  }, 1000)
 }
 
 function showLoading() {
@@ -46,9 +43,7 @@ function showLoading() {
 // 隐藏加载中，可以替换为uview-pro的u-loading-popup组件
 function hideLoading() {
   // 代码示例使用settimeout，仅为演示，实际开发中去掉
-  setTimeout(() => {
-    uni.hideLoading()
-  }, 1000)
+  uni.hideLoading()
 }
 
 
@@ -57,7 +52,7 @@ function navigateToLogin(): void {
   userStore.logout()
   setTimeout(() => {
     uni.$grouter.navigateTo('login');
-  }, 1500)
+  }, 100)
 }
 
 // 请求/响应拦截器
@@ -98,8 +93,7 @@ const httpInterceptor: RequestInterceptor = {
       throw new Error(`${errorMessage}：${errMsg}`)
     }
     console.log('原始响应:', response)
-    console.log('原始响应数据:', rawData)
-    if(rawData.code === 401) {
+    if(rawData.code === 2001) {
       navigateToLogin()
       throw new Error('登录过期，请重新登录')
     }else if(rawData.code !== 200 && rawData.code !== 0 ) {

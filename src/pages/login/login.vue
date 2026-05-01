@@ -66,8 +66,7 @@
 			<view class="other-login">
 				<button 
 					class="wechat-login-btn"
-					open-type="getPhoneNumber"
-					@getphonenumber="onGetPhoneNumber"
+          open-type="getUserInfo" @getuserinfo="wxGetUserInfo"
 				>
 					<u-icon name="weixin" size="48" color="#4bd48d"></u-icon>
 					<text class="login-type">微信快捷登录</text>
@@ -214,19 +213,14 @@ const handleLogin = async () => {
 	}
 }
 
-const onGetPhoneNumber = (e) => {
-	if (!e.detail.code) {
-		uni.$u.toast('用户拒绝授权')
-		return
-	}
-	
-	uni.showLoading({ title: '登录中...' })
-	
-	handleWechatLogin(e.detail.code)
+const wxGetUserInfo = (res) => {
+	var tagUserInfo = res.detail.userInfo;
+	handleWechatLogin(tagUserInfo)
 }
 
-const handleWechatLogin = async (phoneCode) => {
+const handleWechatLogin = async (userInfo) => {
 	try {
+		uni.showLoading({ title: '登录中...' })
 		const loginRes = await new Promise((resolve, reject) => {
 			uni.login({
 				success: resolve,
@@ -239,15 +233,19 @@ const handleWechatLogin = async (phoneCode) => {
 		}
 		
 		const result = await userApi.appletLogin({
-			code: loginRes.code
+			code: loginRes.code,
+			avatarUrl: userInfo.avatarUrl,
+			nickname: userInfo.nickName,
+			sex: userInfo.gender,
+			city: userInfo.city,
+			province: userInfo.province
 		})
-		
 		uni.hideLoading()
-		
+		console.log("result:",result)
 		if (result.token && result.userId) {
 			setLoginInfo(result)
 			uni.$u.toast('微信登录成功')
-			uni.switchTab({ url: '/pages/tab-bar/index/index' })
+			uni.$grouter.switchTab("index");
 		} else {
 			showPhoneModal.value = true
 		}
