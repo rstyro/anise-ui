@@ -5,7 +5,7 @@
 		<!-- #ifdef MP-WEIXIN -->
 			<button class="avatar-wrapper" open-type="chooseAvatar" @chooseavatar="onChooseAvatar">
 				<image 
-					:src="userInfo.avatarUrl || '/static/logo.png'" 
+					:src="displayAvatarUrl || '/static/logo.png'" 
 					class="avatar-img" 
 					mode="aspectFill"
 				></image>
@@ -19,7 +19,7 @@
 			<!-- #ifdef H5 -->
 			<view class="avatar-wrapper" @click="onH5ChooseAvatar">
 				<image 
-					:src="userInfo.avatarUrl || '/static/logo.png'" 
+					:src="displayAvatarUrl || '/static/logo.png'" 
 					class="avatar-img" 
 					mode="aspectFill"
 				></image>
@@ -34,6 +34,27 @@
 		</view>
 
 		<view class="info-section">
+			<view class="info-item" @click="editUsername" v-if="!userInfo.username">
+				<view class="info-left">
+					<u-icon name="user" size="24" color="#5199ff"></u-icon>
+					<text class="info-label">用户名</text>
+				</view>
+				<view class="info-right">
+					<text class="info-value">{{ userInfo.username || '未设置' }}</text>
+					<u-icon name="arrow-right" size="20" color="#ccc"></u-icon>
+				</view>
+			</view>
+
+			<view class="info-item" v-else>
+				<view class="info-left">
+					<u-icon name="user" size="24" color="#5199ff"></u-icon>
+					<text class="info-label">用户名</text>
+				</view>
+				<view class="info-right">
+					<text class="info-value">{{ userInfo.username }}</text>
+				</view>
+			</view>
+
 			<view class="info-item" @click="editNickname">
 				<view class="info-left">
 					<u-icon name="account" size="24" color="#5199ff"></u-icon>
@@ -41,6 +62,17 @@
 				</view>
 				<view class="info-right">
 					<text class="info-value">{{ userInfo.nickname || '未设置' }}</text>
+					<u-icon name="arrow-right" size="20" color="#ccc"></u-icon>
+				</view>
+			</view>
+
+			<view class="info-item" @click="editSex">
+				<view class="info-left">
+					<u-icon name="man" size="24" color="#5199ff"></u-icon>
+					<text class="info-label">性别</text>
+				</view>
+				<view class="info-right">
+					<text class="info-value">{{ sexMap[userInfo.sex] }}</text>
 					<u-icon name="arrow-right" size="20" color="#ccc"></u-icon>
 				</view>
 			</view>
@@ -92,11 +124,62 @@
 				</view>
 			</view>
 		</view>
+
+		<view class="nickname-modal" v-if="showUsernameModal" @click="showUsernameModal = false">
+			<view class="modal-content" @click.stop>
+				<view class="modal-header">
+					<text class="modal-title">设置用户名</text>
+					<view class="close-btn" @click="showUsernameModal = false">
+						<u-icon name="close" size="32" color="#999"></u-icon>
+					</view>
+				</view>
+				<view class="modal-body">
+					<input 
+						v-model="tempUsername" 
+						class="nickname-input" 
+						placeholder="请输入用户名"
+						type="text"
+						maxlength="20"
+					/>
+				</view>
+				<view class="modal-footer">
+					<button class="confirm-btn" @click="confirmUsername">确认设置</button>
+				</view>
+			</view>
+		</view>
+
+		<view class="nickname-modal" v-if="showSexModal" @click="showSexModal = false">
+			<view class="modal-content" @click.stop>
+				<view class="modal-header">
+					<text class="modal-title">选择性别</text>
+					<view class="close-btn" @click="showSexModal = false">
+						<u-icon name="close" size="32" color="#999"></u-icon>
+					</view>
+				</view>
+				<view class="modal-body">
+					<view class="sex-options">
+						<view 
+							v-for="(option, index) in sexOptions" 
+							:key="index"
+							class="sex-option"
+							:class="{ active: tempSex === index }"
+							@click="tempSex = index"
+						>
+							<u-icon name="check" size="28" color="#5199ff" v-if="tempSex === index"></u-icon>
+							<text class="sex-text">{{ option }}</text>
+						</view>
+					</view>
+				</view>
+				<view class="modal-footer">
+					<button class="confirm-btn" @click="confirmSex">确认修改</button>
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { userApi } from '@/api/userApi'
 import { useUserStore } from '@/stores/user'
 import { baseUrl } from '@/env'
@@ -105,15 +188,41 @@ const userStore = useUserStore()
 
 const userInfo = reactive({
 	userId: 0,
+	username: '',
 	nickname: '',
 	avatarUrl: '',
-	phone: ''
+	phone: '',
+	sex: 0
 })
 
 const isLoggedIn = ref(false)
 
 const showNicknameModal = ref(false)
 const tempNickname = ref('')
+
+const showUsernameModal = ref(false)
+const tempUsername = ref('')
+
+const showSexModal = ref(false)
+const tempSex = ref(0)
+
+const sexOptions = ['保密', '男', '女']
+const sexMap = {
+	0: '保密',
+	1: '男',
+	2: '女'
+}
+
+// 头像地址，拼接
+const displayAvatarUrl = computed(() => {
+	if (!userInfo.avatarUrl) {
+		return ''
+	}
+	if (/^https?:\/\//.test(userInfo.avatarUrl)) {
+		return userInfo.avatarUrl
+	}
+	return uni.$gconst.IMAGES.BASE_URL + userInfo.avatarUrl
+})
 
 onMounted(async () => {
 	await loadUserInfo()
@@ -136,6 +245,16 @@ const editNickname = () => {
 	showNicknameModal.value = true
 }
 
+const editUsername = () => {
+	tempUsername.value = userInfo.username
+	showUsernameModal.value = true
+}
+
+const editSex = () => {
+	tempSex.value = userInfo.sex
+	showSexModal.value = true
+}
+
 const confirmNickname = async () => {
 	if (!tempNickname.value.trim()) {
 		uni.$u.toast('昵称不能为空')
@@ -153,6 +272,41 @@ const confirmNickname = async () => {
 	} catch (error) {
 		uni.hideLoading()
 		console.error('修改昵称失败:', error)
+		uni.$u.toast('修改失败，请重试')
+	}
+}
+
+const confirmUsername = async () => {
+	if (!tempUsername.value.trim()) {
+		uni.$u.toast('用户名不能为空')
+		return
+	}
+
+	try {
+		uni.showLoading({ title: '设置中...' })
+		await userApi.updateUserInfo({ username: tempUsername.value })
+		userInfo.username = tempUsername.value
+		showUsernameModal.value = false
+		uni.hideLoading()
+		uni.$u.toast('设置成功')
+	} catch (error) {
+		uni.hideLoading()
+		console.error('设置用户名失败:', error)
+		uni.$u.toast('设置失败，请重试')
+	}
+}
+
+const confirmSex = async () => {
+	try {
+		uni.showLoading({ title: '修改中...' })
+		await userApi.updateUserInfo({ sex: tempSex.value })
+		userInfo.sex = tempSex.value
+		showSexModal.value = false
+		uni.hideLoading()
+		uni.$u.toast('修改成功')
+	} catch (error) {
+		uni.hideLoading()
+		console.error('修改性别失败:', error)
 		uni.$u.toast('修改失败，请重试')
 	}
 }
@@ -213,7 +367,8 @@ const uploadAvatar = async (filePath) => {
 			filePath: filePath,
 			name: 'avatarFile',
 			header: {
-				'Content-Type': 'multipart/form-data'
+				'token': userStore.userInfo.token,
+        'uid':userStore.userInfo.userId
 			},
 			success: (uploadRes) => {
 				try {
@@ -244,8 +399,8 @@ const handleLogout = async () => {
 					console.error('退出登录失败:', error)
 				}
 				userStore.logout()
-				uni.$u.toast('已退出登录')
-				uni.reLaunch({ url: '/pages/login/login' })
+				uni.$u.toast('已退出登录');
+        uni.$grouter.reLaunch("login");
 			}
 		}
 	})
@@ -447,6 +602,40 @@ const handleLogout = async () => {
 
 	&:active {
 		transform: translateY(4rpx);
+	}
+}
+
+.sex-options {
+	display: flex;
+	justify-content: space-around;
+	padding: 20rpx 0;
+}
+
+.sex-option {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 160rpx;
+	height: 160rpx;
+	border-radius: 50%;
+	background: #f5f7ff;
+	justify-content: center;
+	transition: all 0.3s;
+
+	&.active {
+		background: #e8f0fe;
+		border: 2rpx solid #5199ff;
+	}
+}
+
+.sex-text {
+	font-size: 28rpx;
+	color: #666;
+	margin-top: 12rpx;
+
+	.active & {
+		color: #5199ff;
+		font-weight: 600;
 	}
 }
 </style>

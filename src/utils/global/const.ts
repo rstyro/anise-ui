@@ -1,4 +1,5 @@
 interface ConstImages {
+  BASE_URL: string
   SHARE_URL: string
 }
 
@@ -8,6 +9,7 @@ interface ConstConfig {
 
 const constConfig: ConstConfig = {
   IMAGES: {
+    BASE_URL: 'http://localhost:8800',
     SHARE_URL: 'https://66dashun.xyz/static/images/share.png'
   }
 }

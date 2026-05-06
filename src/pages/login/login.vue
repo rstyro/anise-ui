@@ -64,13 +64,15 @@
 			</view>
 
 			<view class="other-login">
-				<button 
-					class="wechat-login-btn"
-          open-type="getUserInfo" @getuserinfo="wxGetUserInfo"
-				>
-					<u-icon name="weixin" size="48" color="#4bd48d"></u-icon>
-					<text class="login-type">微信快捷登录</text>
-				</button>
+        <!-- #ifdef MP-WEIXIN -->
+        <button
+            class="wechat-login-btn"
+            open-type="getUserInfo" @getuserinfo="wxGetUserInfo"
+        >
+          <u-icon name="weixin" size="48" color="#4bd48d"></u-icon>
+          <text class="login-type">微信快捷登录</text>
+        </button>
+        <!-- #endif -->
 			</view>
 
 		</view>
@@ -167,7 +169,7 @@ const canBind = computed(() => {
 
 const getCode = () => {
 	if (!canGetCode.value) return
-	
+	console.log("发送验证码，phone=",formData.phone)
 	uni.$u.toast('验证码已发送')
 	
 	codeTimer.value = 60
