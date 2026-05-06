@@ -1,6 +1,6 @@
 # UniApp Vue3 TypeScript 脚手架
 
-一个基于 UniApp + Vue 3 + TypeScript + Vite 的现代化跨平台应用开发脚手架，集成了 Pinia、uView Plus、自动导入等功能。
+一个基于 UniApp + Vue 3 + TypeScript + Vite 的现代化跨平台应用开发脚手架，集成了 Pinia、uView Pro、自动导入等功能。
 
 ## 功能特性
 
